@@ -2,7 +2,7 @@
 collections:
   - source: https://github.com/soksanichenko/infisical-ansible-collection.git
     type: git
-    version: feat/read-secrets-include-imports
+    version: feat/read-secrets-fail-on-unexpanded-references
   - name: community.docker
   - name: ansible.posix
 ...
