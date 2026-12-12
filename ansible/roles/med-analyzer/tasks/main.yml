@@ -83,6 +83,10 @@
       LOG_LEVEL: "{{ med_analyzer_log_level }}"
     memory: "{{ med_analyzer_memory_limit }}"
     memory_swap: "{{ med_analyzer_memory_limit }}"
+    cap_drop: "{{ med_analyzer_cap_drop }}"
+    security_opts: "{{ med_analyzer_security_opts }}"
+    read_only: "{{ med_analyzer_read_only }}"
+    tmpfs: "{{ med_analyzer_tmpfs }}"
     labels:
       monitoring.critical: "true"
     log_driver: journald
