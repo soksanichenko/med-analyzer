@@ -36,6 +36,18 @@ med_analyzer_log_level: 'INFO'
 # is set to the same value so the container cannot use swap on top of it.
 med_analyzer_memory_limit: '768m'
 
+# Container hardening: the PDF parser feeds untrusted input to native code, so
+# the container gets no Linux capabilities, cannot gain privileges, and has a
+# read-only root filesystem. The only writable paths are the data volume (the
+# uploads) and a small tmpfs on /tmp.
+med_analyzer_cap_drop:
+  - ALL
+med_analyzer_security_opts:
+  - no-new-privileges:true
+med_analyzer_read_only: true
+med_analyzer_tmpfs:
+  - /tmp:rw,noexec,nosuid,size=64m
+
 # Public subdomain; set in inventory group_vars,
 # e.g. med-analyzer.zelgray.cherkasy.ua
 med_analyzer_domain: ''

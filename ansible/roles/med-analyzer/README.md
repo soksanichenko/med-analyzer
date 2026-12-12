@@ -31,6 +31,10 @@ The image runs the database migrations on every start (`alembic upgrade head`) a
 | `med_analyzer_db_password` | *(none; set in inventory group_vars from Infisical `med-analyzer-db-password`)* | PostgreSQL password; URL-encoded into `DATABASE_URL` |
 | `med_analyzer_max_upload_mb` | `10` | `MAX_UPLOAD_MB`: size limit of one uploaded PDF; nginx's `client_max_body_size` is this plus 1 MB |
 | `med_analyzer_log_level` | `INFO` | `LOG_LEVEL` of the app |
+| `med_analyzer_cap_drop` | `[ALL]` | Linux capabilities dropped from the container (`cap_drop:`); the app needs none (non-root, port 8000) |
+| `med_analyzer_security_opts` | `[no-new-privileges:true]` | `security_opts:` of the container: a process cannot gain privileges through setuid binaries |
+| `med_analyzer_read_only` | `true` | Read-only root filesystem (`read_only:`); the data volume and the tmpfs stay writable |
+| `med_analyzer_tmpfs` | `[/tmp:rw,noexec,nosuid,size=64m]` | `tmpfs:` mounts, the only writable place besides the data volume |
 | `med_analyzer_memory_limit` | `768m` | Memory limit of the container (`memory:`); `memory_swap:` gets the same value, so swap is not used. Guards the host against a crafted PDF that inflates while being parsed |
 | `med_analyzer_domain` | `''` (set to `med-analyzer.zelgray.cherkasy.ua` in inventory) | Public subdomain |
 | `med_analyzer_nginx_custom_locations_path` | `{{ nginx_confd_path }}/{{ med_analyzer_domain }}-custom-locations` | Where the location config is deployed |
@@ -60,6 +64,7 @@ ansible-playbook -i inventories/home-server playbooks/deploy.yml \
 
 - The image is built on the **target host** from `sources/` synced by this role. It is not pulled from a registry.
 - Connects to the shared `postgresql` container via a dedicated `med-analyzer` user/database (see infra's `postgresql_users`), never the shared superuser account. The scheme is `postgresql+psycopg://` (psycopg 3).
+- The container runs with `cap_drop: [ALL]`, `no-new-privileges` and a read-only root filesystem (plus a small `/tmp` tmpfs), so a flaw in the PDF parser has little to work with; the uploads volume is the only writable path.
 - Untrusted PDFs are bounded twice: the parser rejects a PDF with more than 30 pages or 50 000 words before it is parsed any further, and the container has a hard memory limit (`med_analyzer_memory_limit`) without swap.
 - The container task runs with `no_log: true`: its environment carries the database password.
 - Lab reports are personal data: the source sync and `sources/.dockerignore` both exclude `*.pdf`, so a PDF in the working copy never reaches the server or the image.
