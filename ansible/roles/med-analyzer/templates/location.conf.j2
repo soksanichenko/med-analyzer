@@ -45,7 +45,12 @@ location = /internal/zw-auth {
     resolver 127.0.0.11 valid=10s ipv6=off;
     set $meow_elite_club_portal_host "{{ meow_elite_club_portal_public_domain }}";
     proxy_pass https://$meow_elite_club_portal_host/auth;
+    # The portal is reached over the internet and its reply grants access, so its
+    # certificate must be verified (nginx does not do it by default).
     proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 3;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
     proxy_set_header Host {{ meow_elite_club_portal_public_domain }};
     proxy_pass_request_body off;
     proxy_set_header Content-Length "";
@@ -58,6 +63,9 @@ location = /internal/bridge {
     set $meow_elite_club_portal_host "{{ meow_elite_club_portal_public_domain }}";
     proxy_pass https://$meow_elite_club_portal_host/bridge/consume$is_args$args;
     proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 3;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
     proxy_set_header Host {{ meow_elite_club_portal_public_domain }};
     proxy_set_header X-Forwarded-Host $host;
     proxy_set_header X-Real-IP $client_real_ip;
